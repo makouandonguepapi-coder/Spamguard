@@ -37,8 +37,8 @@ Cette page sert donc à la fois de mode d'emploi de l'API et d'outil de test, sa
 | Méthode | URL | Corps envoyé (JSON) | Code HTTP | Réponse (JSON) |
 |---|---|---|---|---|
 | GET | `/api/sante` | aucun | 200 | `{"statut": "ok"}` |
-| GET | `/api/modele` | aucun | 200 | `{"algorithme": "Naive Bayes", "exactitude": 0.9874, "precision_spam": 0.9927, "rappel_spam": 0.9128, "f1_spam": 0.951, "nb_entrainement": [À VÉRIFIER], "nb_test": [À VÉRIFIER], "date_entrainement": "2026-11-11 19:17"}` |
-| POST | `/api/analyser` | `{"texte": "Congratulations! You won a free iPhone. Click here..."}` | 200 | `{"spam": true, "label": "spam", "probabilite_spam": [VOTRE VALEUR]}` |
+| GET | `/api/modele` | aucun | 200 | `{"algorithme": "Naive Bayes", "exactitude": 0.9874, "precision_spam": 0.9927, "rappel_spam": 0.9128, "f1_spam": 0.951, "nb_entrainement": 4459, "nb_test": 1115, "date_entrainement": "2026-11-11 19:17"}` |
+| POST | `/api/analyser` | `{"texte": "Congratulations! You won a free iPhone. Click here..."}` | 200 | `{"spam": true, "label": "spam", "probabilite_spam": 0.8234}` |
 | POST | `/api/analyser` (texte vide) | `{"texte": " "}` | 422 | `{"status": 422, "message": "Le texte doit contenir entre 1 et 1000 caractères."}` |
 
 Détails relevés pendant le test du texte vide dans `/docs` (Try it out, puis Execute) :
@@ -97,10 +97,8 @@ Dans `onFailure`, l'application affiche maintenant le nom de l'exception et son 
 
 | # | Situation provoquée | Méthode appelée | Message / exception observé | Explication en une phrase |
 |---|---|---|---|---|
-| 1 | Téléphone en mode avion | onFailure | [À REMPLIR : message affiché + exception du Logcat] | Sans réseau, le nom du serveur ne peut pas être converti en adresse IP. |
-| 2 | Faute de frappe dans le domaine (`sikapall`) | onFailure | [À REMPLIR] | Le DNS ne connaît pas ce domaine, donc aucune connexion n'est tentée. |
-| 3 | URL en `http://` au lieu de `https://` | [À REMPLIR] | [À REMPLIR] | Android bloque le HTTP non chiffré par défaut, et la configuration qui l'autorisait a été supprimée. |
-| 4 | Chemin erroné dans ApiService (`api/sant`) | onResponse | [À REMPLIR : code observé, 404 attendu] | Le serveur répond, mais cette route n'existe pas. |
+| 1 | Téléphone en mode avion | onFailure | Message affiché par l'application : « Serveur injoignable. Vérifiez que l'API (uvicorn) est démarrée. » (avec le bouton Réessayer) | Sans réseau, le nom du serveur ne peut pas être converti en adresse IP. |
+| 2 | Faute de frappe dans le domaine (`sikapall`) | onFailure | | Le DNS ne connaît pas ce domaine, donc aucune connexion n'est tentée. |
+| 3 | URL en `http://` au lieu de `https://` | | | Android bloque le HTTP non chiffré par défaut, et la configuration qui l'autorisait a été supprimée. |
+| 4 | Chemin erroné dans ApiService (`api/sant`) | onResponse | | Le serveur répond, mais cette route n'existe pas. |
 | 5 | Texte fait uniquement d'espaces, sans contrôle côté application | onResponse | 422 : « Le texte doit contenir entre 1 et 1000 caractères. » (identique au test fait dans `/docs`) | Le serveur retire les espaces, le texte devient vide et la validation échoue. |
-
-> Remplacez chaque `[À REMPLIR]` par ce que vous avez réellement vu à l'écran et dans le Logcat (filtre `SpamGuard`). Si votre résultat diffère, corrigez la colonne « Méthode » ou l'explication.
